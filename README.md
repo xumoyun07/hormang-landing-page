@@ -1,58 +1,126 @@
-# Hormang Marketplace
+# Hormang — Маркетплейс услуг (Узбекистан)
 
-## Stack and Runtime Versions
+Платформа для поиска и заказа локальных услуг с верифицированными исполнителями. Поддерживает две роли: заказчик и исполнитель, система профилей, откликов на заявки, отзывов и внутренней валюты Tanga.
 
-- **Node.js**: v24.11.1
-- **pnpm**: v10.32.1
-- **TypeScript**: v5.9.2
-- **API Framework**: Express 5
-- **Frontend Framework**: React 19 + Vite 7
-- **Database**: PostgreSQL (Drizzle ORM)
+## Стек и окружение
 
-## Development Environment Setup
+- **Node.js**: v20 LTS (разработка и сборка)
+- **Менеджер пакетов**: pnpm v10+
+- **TypeScript**: v5.9
+- **Бэкенд**: Express 5
+- **Фронтенд**: React 19 + Vite 7
+- **База данных**: PostgreSQL + Drizzle ORM
+- **Валидация**: Zod, drizzle-zod
+- **Стили**: Tailwind CSS v4, Radix UI, Framer Motion
 
-1. **Install dependencies**:
-   ```bash
-   pnpm install
-   ```
-2. **Environment Variables**:
-   Create a `.env` file in the root:
-   ```env
-   PORT=3000
-   DATABASE_URL=postgresql://user:password@localhost:5432/hormang
-   VITE_API_URL=http://localhost:3000/api
-   ```
-3. **Run API Server**:
-   ```bash
-   $env:NODE_ENV="development"; $env:PORT=3000; $env:DATABASE_URL="..."; pnpm --filter @workspace/api-server run dev
-   ```
-4. **Run Landing Page**:
-   ```bash
-   $env:PORT=5173; $env:BASE_PATH="/"; pnpm --filter @workspace/hormang-landing run dev
-   ```
+## Быстрый старт
 
-## Successful Start Logs
+### 1. Установка зависимостей
 
-### API Server
-```
-> @workspace/api-server@0.0.0 dev C:\Users\Xumoyun\Documents\hormang\Hormang-Marketplace\artifacts\api-server
-> tsx ./src/index.ts
-
-Server listening on port 3000
+```bash
+pnpm install
 ```
 
-### Landing Page
+### 2. Переменные окружения
+
+Создайте файл `.env` в корне проекта:
+
+```env
+PORT=3000
+DATABASE_URL=postgresql://user:password@localhost:5432/hormang
+VITE_API_URL=http://localhost:3000/api
+JWT_SECRET=your-jwt-secret-here
 ```
-  VITE v7.3.1  ready in 1087 ms
 
-  ➜  Local:   http://localhost:5173/
+### 3. Запуск в режиме разработки
+
+**API-сервер** (порт 3000):
+
+```powershell
+$env:NODE_ENV="development"; pnpm --filter @workspace/api-server run dev
 ```
 
-## Verification (Health Check)
+**Фронтенд** (порт 5173):
 
-`GET http://localhost:3000/api/healthz`
+```powershell
+pnpm --filter @workspace/hormang-landing run dev
+```
+
+### 4. Проверка работоспособности
+
+```
+GET http://localhost:3000/api/healthz
+```
+
+Ответ при успешном запуске:
+
 ```json
 {
   "status": "ok"
 }
 ```
+
+## Сборка и деплой
+
+- Собрать все пакеты: `pnpm run build`
+- Собрать только лендинг: `pnpm run build:landing`
+- Проверка типов во всём монорепо: `pnpm run typecheck`
+- Деплой лендинга на Netlify настроен через `netlify.toml`
+
+## Структура проекта
+
+```
+.
+├── apps/                    # Развёртываемые приложения
+│   ├── api-server/          # Express API (бэкенд)
+│   ├── hormang-landing/     # Основной веб-интерфейс (React + Vite)
+│   └── mockup-sandbox/      # Песочница для макетов компонентов
+│
+├── lib/                     # Общие библиотеки
+│   ├── api-spec/            # OpenAPI спецификация и кодоген Orval
+│   ├── api-client-react/    # React Query клиент для API
+│   ├── api-zod/             # Zod-схемы валидации
+│   └── db/                  # Drizzle ORM схемы и клиент БД
+│
+├── scripts/                 # Вспомогательные скрипты
+├── pnpm-workspace.yaml      # Конфиг workspace
+└── tsconfig.base.json       # Базовые TS-настройки
+```
+
+## Архитектурные решения
+
+- **Монорепозиторий на pnpm workspaces** с composite TypeScript проектами для точной кросс-проверки типов.
+- **OpenAPI как источник истины**: Orval генерирует типы, Zod-схемы и React Query клиент из одного `openapi.yaml`, исключая рассинхрон между слоями.
+- **Две роли на один аккаунт**: пользователь может переключаться между «заказчиком» и «исполнителем» без создания нового профиля.
+- **Аутентификация по телефону + OTP**: упрощает мобильный онбординг, не требуя email/пароля.
+- **localStorage для клиентского состояния**: токен, активная роль, локальные настройки, история Tanga и т.д. хранятся в браузере.
+
+## Продуктовые возможности
+
+- Умный поиск исполнителей по категориям, регионам и рейтингу
+- Расширенные профили заказчика и исполнителя
+- Система заявок, откликов (офферов) и подтверждения услуг
+- Рейтинги, отзывы и бейджи исполнителей
+- Внутренняя валюта Tanga для премиум-фич
+- Панель администратора: категории, вопросы анкеты, пользователи, обратная связь
+- Локализация: узбекский и русский языки интерфейса
+
+## Полезные команды
+
+| Задача | Команда |
+|--------|---------|
+| Типчек всего репозитория | `pnpm run typecheck` |
+| DB push (схема в дев БД) | `pnpm --filter @workspace/db run push` |
+| Генерация API-клиента | `pnpm --filter @workspace/api-spec run codegen` |
+| Сборка лендинга | `pnpm run build:landing` |
+| Песочница макетов | `pnpm --filter @workspace/mockup-sandbox run dev` |
+
+## Доступ к админ-панели
+
+Админка доступна по пути `/admin`. Учётные данные для локальной разработки задаются в переменных окружения или используются дефолтные (см. код auth-middleware).
+
+## Примечания
+
+- Типчек всегда запускайте из корня: `pnpm run typecheck`. Локальный `tsc` внутри одного пакета может не разрешить кросс-зависимости.
+- Для миграций в дев-окружении используйте `push` или `push-force` при конфликтах схемы.
+- Файл `en.ts` в локалях существует только для соответствия типам; актуальный перевод ведётся в `ru.ts` и `uz.ts`.

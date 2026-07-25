@@ -1,11 +1,21 @@
 {
-  "name": "workspace",
-  "version": "0.0.0",
+  "name": "hormang-demo",
+  "version": "1.0.0",
   "license": "MIT",
+  "packageManager": "pnpm@10.33.4",
+  "description": "Hormang — локальный маркетплейс услуг для Узбекистана (монорепо)",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=10"
+  },
   "scripts": {
+    "dev:api": "pnpm --filter @workspace/api-server run dev",
+    "dev:web": "pnpm --filter @workspace/hormang-landing run dev",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "build:netlify": "pnpm --filter @workspace/hormang-landing run build",
+    "build:landing": "pnpm --filter @workspace/hormang-landing run build",
     "typecheck:libs": "tsc --build",
-    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./apps/**\" --filter \"./scripts\" --if-present run typecheck"
   },
   "private": true,
   "devDependencies": {
@@ -13,7 +23,6 @@
     "typescript": "~5.9.2"
   },
   "dependencies": {
-    "pnpm": "^10.33.4",
-    "puppeteer-core": "^25.1.0"
+    "pnpm": "^10.33.4"
   }
 }
